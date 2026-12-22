@@ -1,0 +1,11 @@
+from pathlib import Path
+p=Path('src/App.tsx')
+s=p.read_text(encoding='utf-8')
+s=s.replace("[hint,G]=useState(false);", "[hint,G]=useState(false),[questionStart,QS]=useState(0),[streak,ST]=useState(0),[bestStreak,BS]=useState(0),[locked,LOCK]=useState(false);")
+s=s.replace("T(Date.now());P('quiz')", "T(Date.now());QS(Date.now());ST(0);BS(0);LOCK(false);P('quiz')")
+s=s.replace("function next(){if(idx+1===pool.length)finish();else{I(idx+1);G(false);R(false)}}", "function next(){if(idx+1===pool.length)finish();else{I(idx+1);QS(Date.now());LOCK(false);G(false);R(false)}}")
+s=s.replace("const q=pool[idx],correct=", "useEffect(()=>{if(page!=='quiz'||!pool.length||locked)return;if(mode==='exam'&&now-startTime>=1200000){LOCK(true);finish()}else if(mode==='speed'&&now-questionStart>=15000){LOCK(true);next()}},[now,page,mode,pool,locked,questionStart,startTime]);const q=pool[idx],correct=")
+s=s.replace("onClick={()=>A({...answers,[q.id]:i})}", "onClick={()=>{if(answers[q.id]!==undefined)return;A({...answers,[q.id]:i});const n=i===q.answer?streak+1:0;ST(n);BS(Math.max(bestStreak,n))}}")
+s=s.replace("mode==='speed'?Math.max(0,15-(elapsed%15))", "mode==='speed'?Math.max(0,15-Math.floor((now-questionStart)/1000))")
+s=s.replace("<div className=\"score\">{score}%</div>", "<div className=\"score\">{score}%</div><p>أفضل سلسلة: {bestStreak} • نقاط الجولة: {correct*10}</p>")
+p.write_text(s,encoding='utf-8')
